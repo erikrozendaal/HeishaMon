@@ -803,7 +803,7 @@ static int8_t rule_prepare(char **text,
                 val |= (getval((*text)[start+2]) & 0xFF) << 16;
                 val |= (getval((*text)[start+3]) & 0xFF) << 8;
                 val |= (getval((*text)[start+4]) & 0xFF);
-                if(type == VINTEGER && val == (uint32_t)var) {
+                if(type == VINTEGER && val == (uint32_t)(int32_t)var) {
                   match = 1;
                 } else if(type == VFLOAT) {
                   float var1 = 0;
@@ -905,7 +905,7 @@ static int8_t rule_prepare(char **text,
            * as ascii characters.
            */
           setval((*text)[tpos], VINTEGER); tpos++;
-          x = (uint32_t)var;
+          x = (uint32_t)(int32_t)var;
           if((var < 0 && var < -8388608) || (var > 0 && var > 16777215)) {
             logprintf_P(F("FATAL: Integer %g is out of range"), __FUNCTION__, __LINE__, (double)var);
             return -1;
@@ -1762,9 +1762,9 @@ static int32_t vm_heap_push(struct rules_t *obj, uint8_t type, char **text, uint
           if(gettype(obj->heap->buffer[i]) == VINTEGER) {
             struct vm_vinteger_t *old = (struct vm_vinteger_t *)&obj->heap->buffer[i];
             if(
-              getval(old->value[0]) == (((uint32_t)var >> 16) & 0xFF) &&
-              getval(old->value[1]) == (((uint32_t)var >> 8) & 0xFF) &&
-              getval(old->value[2]) == (((uint32_t)var) & 0xFF)
+              getval(old->value[0]) == (((uint32_t)(int32_t)var >> 16) & 0xFF) &&
+              getval(old->value[1]) == (((uint32_t)(int32_t)var >> 8) & 0xFF) &&
+              getval(old->value[2]) == (((uint32_t)(int32_t)var) & 0xFF)
             ) {
               return i;
             }
@@ -1774,9 +1774,9 @@ static int32_t vm_heap_push(struct rules_t *obj, uint8_t type, char **text, uint
         size = ret+rule_max_var_bytes();
         struct vm_vinteger_t *value = (struct vm_vinteger_t *)&obj->heap->buffer[ret];
         setval(value->type, VINTEGER);
-        setval(value->value[0], ((uint32_t)var >> 16) & 0xFF);
-        setval(value->value[1], ((uint32_t)var >> 8) & 0xFF);
-        setval(value->value[2], ((uint32_t)var) & 0xFF);
+        setval(value->value[0], ((uint32_t)(int32_t)var >> 16) & 0xFF);
+        setval(value->value[1], ((uint32_t)(int32_t)var >> 8) & 0xFF);
+        setval(value->value[2], ((uint32_t)(int32_t)var) & 0xFF);
 
         setval(obj->heap->nrbytes, size);
         setval(obj->heap->bufsize, size);
@@ -4639,9 +4639,9 @@ int8_t rule_run(struct rules_t *obj, uint8_t validate) {
       if(modff(var, &nr) == 0) {
         struct vm_vinteger_t *value = (struct vm_vinteger_t *)&obj->heap->buffer[a];
         setval(value->type, VINTEGER);
-        setval(value->value[0], ((uint32_t)var >> 16) & 0xFF);
-        setval(value->value[1], ((uint32_t)var >> 8) & 0xFF);
-        setval(value->value[2], ((uint32_t)var) & 0xFF);
+        setval(value->value[0], ((uint32_t)(int32_t)var >> 16) & 0xFF);
+        setval(value->value[1], ((uint32_t)(int32_t)var >> 8) & 0xFF);
+        setval(value->value[2], ((uint32_t)(int32_t)var) & 0xFF);
       } else {
         float f = float32to27(var);
         uint32_t x = 0;
